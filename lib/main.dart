@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'providers/absensi_provider.dart';
 import 'providers/kelas_provider.dart';
 import 'screens/kelas_screen.dart';
 
@@ -17,6 +18,7 @@ class AbsenKelasApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => KelasProvider()),
+        ChangeNotifierProvider(create: (_) => AbsensiProvider()),
       ],
       child: MaterialApp(
         title: 'Absen Kelas',
