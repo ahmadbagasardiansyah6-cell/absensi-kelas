@@ -1,9 +1,13 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:csv/csv.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:intl/intl.dart';
 
 import '../models/mahasiswa_model.dart';
+import '../models/mata_kuliah_model.dart';
+import '../models/rekap_absensi_model.dart';
 
 class CsvImportResult {
   const CsvImportResult({
@@ -114,5 +118,55 @@ class CsvHelper {
     final c1 = col1.toLowerCase();
     final c2 = col2.toLowerCase();
     return c1 == 'nim' || (c1.contains('nim') && c2.contains('nama'));
+  }
+
+  /// Menyusun string CSV dari daftar [RekapAbsensi] siap ekspor.
+  static String encodeRekapToCsv({
+    required MataKuliah mataKuliah,
+    required List<RekapAbsensi> rekapList,
+  }) {
+    final rows = <List<dynamic>>[
+      ['No', 'NIM', 'Nama Lengkap', 'Total Pertemuan', 'H', 'I', 'S', 'A', 'Persentase (%)'],
+      for (var i = 0; i < rekapList.length; i++)
+        [
+          i + 1,
+          rekapList[i].nim,
+          rekapList[i].namaLengkap,
+          rekapList[i].totalPertemuan,
+          rekapList[i].hadir,
+          rekapList[i].izin,
+          rekapList[i].sakit,
+          rekapList[i].alpa,
+          rekapList[i].persentase.toStringAsFixed(1),
+        ],
+    ];
+
+    return Csv().encode(rows);
+  }
+
+  /// Mengekspor rekap kehadiran ke file `.csv` di penyimpanan lokal perangkat.
+  /// Mengembalikan [Uri] file yang tersimpan, atau `null` jika dibatalkan.
+  static Future<Uri?> exportRekapCsv({
+    required MataKuliah mataKuliah,
+    required List<RekapAbsensi> rekapList,
+  }) async {
+    final csvString = encodeRekapToCsv(
+      mataKuliah: mataKuliah,
+      rekapList: rekapList,
+    );
+
+    // Tambahkan BOM UTF-8 agar karakter rapi saat dibuka di Excel.
+    final bytes = Uint8List.fromList(utf8.encode('\uFEFF$csvString'));
+    final timestamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
+    final safeKode = mataKuliah.kodeKelas
+        .replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+    final fileName = 'rekap_${safeKode}_$timestamp.csv';
+
+    return FilePicker.saveFile(
+      dialogTitle: 'Simpan Rekap Absensi (CSV)',
+      fileName: fileName,
+      bytes: bytes,
+      mimeType: 'text/csv',
+    );
   }
 }

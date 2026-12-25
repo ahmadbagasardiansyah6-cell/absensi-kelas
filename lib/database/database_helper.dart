@@ -447,4 +447,31 @@ class DatabaseHelper {
       whereArgs: [idAbsen],
     );
   }
+
+  // ==================== FR-06: REKAP KEHADIRAN ====================
+
+  /// Mengambil rekap kehadiran otomatis seluruh mahasiswa pada satu mata kuliah.
+  Future<List<Map<String, dynamic>>> getRekapByMatkul(int idMatkul) async {
+    final db = await database;
+    return db.rawQuery('''
+      SELECT
+        m.nim,
+        m.nama_lengkap,
+        (
+          SELECT COUNT(*)
+          FROM $tablePertemuan p
+          WHERE p.id_matkul = m.id_matkul
+        ) AS total_pertemuan,
+        SUM(CASE WHEN d.status = 'H' THEN 1 ELSE 0 END) AS jumlah_h,
+        SUM(CASE WHEN d.status = 'I' THEN 1 ELSE 0 END) AS jumlah_i,
+        SUM(CASE WHEN d.status = 'S' THEN 1 ELSE 0 END) AS jumlah_s,
+        SUM(CASE WHEN d.status = 'A' THEN 1 ELSE 0 END) AS jumlah_a
+      FROM $tableMahasiswa m
+      LEFT JOIN $tableDetailAbsensi d
+        ON d.nim = m.nim AND d.id_matkul = m.id_matkul
+      WHERE m.id_matkul = ?
+      GROUP BY m.nim, m.nama_lengkap
+      ORDER BY m.nim ASC
+    ''', [idMatkul]);
+  }
 }

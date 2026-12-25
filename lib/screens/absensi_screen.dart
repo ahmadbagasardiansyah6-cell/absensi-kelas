@@ -58,63 +58,10 @@ class _AbsensiScreenState extends State<AbsensiScreen> {
   }
 
   Future<void> _showKeteranganDialog(AbsensiItem item) async {
-    final controller = TextEditingController(text: item.keterangan ?? '');
     final result = await showDialog<String?>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(
-          item.namaLengkap,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'NIM: ${item.nim} • Status: ${item.status}',
-              style: Theme.of(dialogContext).textTheme.bodySmall?.copyWith(
-                    color:
-                        Theme.of(dialogContext).colorScheme.onSurfaceVariant,
-                  ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: controller,
-              autofocus: true,
-              maxLines: 3,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Keterangan (Opsional)',
-                hintText: 'Contoh: Surat dokter, izin lomba...',
-                border: OutlineInputBorder(),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          if (item.hasKeterangan)
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, ''),
-              child: Text(
-                'Hapus Catatan',
-                style: TextStyle(
-                  color: Theme.of(dialogContext).colorScheme.error,
-                ),
-              ),
-            ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Batal'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, controller.text),
-            child: const Text('Simpan'),
-          ),
-        ],
-      ),
+      builder: (_) => _KeteranganDialog(item: item),
     );
-    controller.dispose();
 
     if (result == null || !mounted) return;
     final provider = context.read<AbsensiProvider>();
@@ -421,6 +368,87 @@ class _AbsensiScreenState extends State<AbsensiScreen> {
           );
         },
       ),
+    );
+  }
+}
+
+class _KeteranganDialog extends StatefulWidget {
+  const _KeteranganDialog({required this.item});
+
+  final AbsensiItem item;
+
+  @override
+  State<_KeteranganDialog> createState() => _KeteranganDialogState();
+}
+
+class _KeteranganDialogState extends State<_KeteranganDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.item.keterangan ?? '');
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final item = widget.item;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return AlertDialog(
+      title: Text(
+        item.namaLengkap,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'NIM: ${item.nim} • Status: ${item.status}',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _controller,
+            autofocus: true,
+            maxLines: 3,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: const InputDecoration(
+              labelText: 'Keterangan (Opsional)',
+              hintText: 'Contoh: Surat dokter, izin lomba...',
+              border: OutlineInputBorder(),
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        if (item.hasKeterangan)
+          TextButton(
+            onPressed: () => Navigator.pop(context, ''),
+            child: Text(
+              'Hapus Catatan',
+              style: TextStyle(color: colorScheme.error),
+            ),
+          ),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Batal'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _controller.text),
+          child: const Text('Simpan'),
+        ),
+      ],
     );
   }
 }

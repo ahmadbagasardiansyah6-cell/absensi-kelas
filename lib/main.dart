@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'providers/absensi_provider.dart';
 import 'providers/kelas_provider.dart';
-import 'screens/kelas_screen.dart';
+import 'screens/home_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,7 +21,7 @@ class AbsenKelasApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => AbsensiProvider()),
       ],
       child: MaterialApp(
-        title: 'Absen Kelas',
+        title: 'Absensi',
         debugShowCheckedModeBanner: false,
         themeMode: ThemeMode.system,
         theme: ThemeData(
@@ -38,7 +38,7 @@ class AbsenKelasApp extends StatelessWidget {
             brightness: Brightness.dark,
           ),
         ),
-        home: const KelasScreen(),
+        home: const HomeScreen(),
       ),
     );
   }
